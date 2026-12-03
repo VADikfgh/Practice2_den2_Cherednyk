@@ -1,0 +1,18 @@
+﻿@page "{number?}"
+@model DormitoryRecords.Pages.Dormitories.InfoModel
+@{
+    ViewData["Title"] = "Інформація про гуртожиток";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (string.IsNullOrWhiteSpace(Model.Number))
+{
+    <div class="alert alert-info">
+        Підказка: вкажіть номер або ідентифікатор в адресному рядку, наприклад <code>/Dormitories/Info/1</code>.
+    </div>
+}
+else
+{
+    <p>Інформація про: <strong>@Model.Number</strong></p>
+}

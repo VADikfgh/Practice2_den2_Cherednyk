@@ -1,0 +1,28 @@
+﻿@page
+@model DormitoryRecords.Pages.Residents.IndexModel
+@{
+    ViewData["Title"] = "Список мешканців";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>Перелік зареєстрованих мешканців гуртожитку.</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ПІБ</th>
+            <th>Гуртожиток</th>
+            <th>Кімната</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.Residents)
+        {
+            <tr>
+                <td>@r.FullName</td>
+                <td>@r.DormNumber</td>
+                <td>@r.RoomNumber</td>
+            </tr>
+        }
+    </tbody>
+</table>

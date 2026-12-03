@@ -1,0 +1,8 @@
+﻿@page "{year:int:range(2000,2030)}"
+@model DormitoryRecords.Pages.Dormitories.YearCheckModel
+@{
+    ViewData["Title"] = "Перевірка навчального року";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>Обраний рік поселення: <strong>@Model.Year</strong> (допустимий діапазон: 2000–2030).</p>
