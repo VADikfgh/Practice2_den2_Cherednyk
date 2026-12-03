@@ -1,0 +1,33 @@
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+}
+
+<nav class="navbar navbar-expand-sm navbar-dark bg-primary mb-4 shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" asp-page="/Index">Облік поселення</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainMenu" aria-controls="mainMenu"
+                aria-expanded="false" aria-label="Меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link @(currentPage == "/Index" ? "active fw-semibold" : "")" asp-page="/Index">Головна</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentPage == "/Residents/Index" ? "active fw-semibold" : "")" asp-page="/Residents/Index">Мешканці</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentPage.StartsWith("/Dormitories") ? "active fw-semibold" : "")" asp-page="/Dormitories/Info">Гуртожитки</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentPage == "/About" ? "active fw-semibold" : "")" asp-page="/About">Про нас</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentPage == "/Contacts" ? "active fw-semibold" : "")" asp-page="/Contacts">Контакти</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,28 +1,90 @@
-﻿@page
+@page
 @model DormitoryRecords.Pages.Residents.IndexModel
 @{
     ViewData["Title"] = "Список мешканців";
+    string view = Request.Query["view"] == "cards" ? "cards" : "table";
 }
 
-<h1>@ViewData["Title"]</h1>
-<p>Перелік зареєстрованих мешканців гуртожитку.</p>
+@section Header {
+    <div class="bg-light border-bottom py-2 mb-3">
+        <div class="container text-muted small">
+            Перелік зареєстрованих мешканців гуртожитку · Станом на @DateTime.Today.ToString("dd.MM.yyyy")
+        </div>
+    </div>
+}
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>ПІБ</th>
-            <th>Гуртожиток</th>
-            <th>Кімната</th>
-        </tr>
-    </thead>
-    <tbody>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">@ViewData["Title"] (@Model.Residents.Count)</h1>
+        <p class="text-muted mb-0">Перелік зареєстрованих мешканців гуртожитку.</p>
+    </div>
+    <div class="btn-group">
+        <a class="btn btn-outline-primary @(view == "table" ? "active" : "")" asp-route-view="table">Таблиця</a>
+        <a class="btn btn-outline-primary @(view == "cards" ? "active" : "")" asp-route-view="cards">Картки</a>
+    </div>
+</div>
+
+@if (!Model.Residents.Any())
+{
+    <div class="alert alert-info">Записів немає</div>
+}
+else if (view == "cards")
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
         @foreach (var r in Model.Residents)
         {
-            <tr>
-                <td>@r.FullName</td>
-                <td>@r.DormNumber</td>
-                <td>@r.RoomNumber</td>
-            </tr>
+            <div class="col">
+                <partial name="_ResidentCard" model="r" />
+            </div>
         }
-    </tbody>
-</table>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>ПІБ</th>
+                    <th>Гуртожиток</th>
+                    <th class="text-end">Кімната</th>
+                    <th class="text-end">Дата поселення</th>
+                    <th>Телефон</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Residents)
+                {
+                    bool needsRenewal = r.CheckInDate < DateTime.Today.AddYears(-1);
+                    <tr class="@(needsRenewal ? "table-warning" : "")">
+                        <td>@r.Id</td>
+                        <td>@r.FullName</td>
+                        <td>@r.DormitoryName</td>
+                        <td class="text-end">@r.RoomNumber</td>
+                        <td class="text-end">@r.CheckInDate.ToString("dd.MM.yyyy")</td>
+                        <td>@r.Phone</td>
+                        <td>
+                            @if (needsRenewal)
+                            {
+                                <span class="badge bg-warning text-dark">Продовжити договір</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Активний</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light fw-semibold">
+                <tr>
+                    <td colspan="3">Усього записів: @Model.Residents.Count</td>
+                    <td class="text-end">Сер. № кімнати: @Model.Residents.Average(r => r.RoomNumber).ToString("N2")</td>
+                    <td colspan="3" class="text-end">Продовжити договір: @Model.Residents.Count(r => r.CheckInDate < DateTime.Today.AddYears(-1))</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}

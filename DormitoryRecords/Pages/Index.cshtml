@@ -1,10 +1,45 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Головна";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+    <div class="container-fluid py-2">
+        <h1 class="display-6 fw-bold">Система обліку поселення в гуртожиток</h1>
+        <p class="col-md-8 fs-5 text-muted">
+            Вебзастосунок для ведення реєстру мешканців, контролю термінів дії договорів проживання та перегляду інформації про гуртожитки.
+        </p>
+        <a class="btn btn-primary btn-lg" asp-page="/Residents/Index">Перейти до списку мешканців</a>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <div class="col">
+        <div class="card h-100 resident-card">
+            <div class="card-body">
+                <h5 class="card-title">Мешканці</h5>
+                <p class="card-text">Повний список зареєстрованих студентів у вигляді таблиці або карток із відстеженням договорів.</p>
+                <a asp-page="/Residents/Index" class="btn btn-outline-primary">Відкрити</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 resident-card">
+            <div class="card-body">
+                <h5 class="card-title">Гуртожитки</h5>
+                <p class="card-text">Довідкова інформація про корпуси гуртожитків та перевірка навчального року поселення.</p>
+                <a asp-page="/Dormitories/Info" class="btn btn-outline-primary">Переглянути</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 resident-card">
+            <div class="card-body">
+                <h5 class="card-title">Контакти адміністрації</h5>
+                <p class="card-text">Графік роботи студмістечка, контакти комендантів та інформація про сервіс.</p>
+                <a asp-page="/Contacts" class="btn btn-outline-primary">Зв'язатися</a>
+            </div>
+        </div>
+    </div>
 </div>

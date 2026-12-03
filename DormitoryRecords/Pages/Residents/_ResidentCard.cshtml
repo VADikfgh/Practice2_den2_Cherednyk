@@ -1,0 +1,24 @@
+@model Resident
+@{
+    bool needsRenewal = Model.CheckInDate < DateTime.Today.AddYears(-1);
+}
+
+<div class="card h-100 resident-card @(needsRenewal ? "border-warning" : "")">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">#@Model.Id · Кімната @Model.RoomNumber</span>
+        @if (needsRenewal)
+        {
+            <span class="badge bg-warning text-dark">Продовжити договір</span>
+        }
+        else
+        {
+            <span class="badge bg-success">Договір чинний</span>
+        }
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">@Model.FullName</h5>
+        <p class="card-text mb-1"><strong>Гуртожиток:</strong> @Model.DormitoryName</p>
+        <p class="card-text mb-1"><strong>Дата поселення:</strong> @Model.CheckInDate.ToString("dd.MM.yyyy")</p>
+        <p class="card-text mb-0"><strong>Телефон:</strong> @Model.Phone</p>
+    </div>
+</div>
