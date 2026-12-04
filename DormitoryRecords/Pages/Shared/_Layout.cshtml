@@ -14,10 +14,17 @@
     </header>
 
     <div class="container flex-grow-1">
-        <main role="main" class="pb-4">
-            @RenderBody()
-        </main>
-    </div>
+            <main role="main" class="pb-4">
+                @if (TempData["Message"] is string msg)
+                {
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        @msg
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
 
     <footer class="border-top footer text-muted py-3 mt-auto bg-light">
         <div class="container d-flex justify-content-between">

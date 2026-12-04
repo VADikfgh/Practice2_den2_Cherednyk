@@ -1,0 +1,51 @@
+@page "{id:int}"
+@model DormitoryRecords.Pages.Residents.DetailsModel
+@{
+    ViewData["Title"] = "Деталі мешканця";
+    bool needsRenewal = Model.Resident.CheckInDate < DateTime.Today.AddYears(-1);
+}
+
+<h1 class="h3 mb-3">@Model.Resident.FullName</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">ID</dt>
+    <dd class="col-sm-9">@Model.Resident.Id</dd>
+
+    <dt class="col-sm-3">Гуртожиток</dt>
+    <dd class="col-sm-9">@Model.Resident.DormitoryName</dd>
+
+    <dt class="col-sm-3">Кімната</dt>
+    <dd class="col-sm-9">@Model.Resident.RoomNumber</dd>
+
+    <dt class="col-sm-3">Дата поселення</dt>
+    <dd class="col-sm-9">@Model.Resident.CheckInDate.ToString("dd.MM.yyyy")</dd>
+
+    <dt class="col-sm-3">Телефон</dt>
+    <dd class="col-sm-9">@Model.Resident.Phone</dd>
+
+    <dt class="col-sm-3">Статус</dt>
+    <dd class="col-sm-9">
+        @if (Model.Resident.IsCheckedOut)
+        {
+            <span class="badge bg-secondary">Виселено</span>
+        }
+        else if (needsRenewal)
+        {
+            <span class="badge bg-warning text-dark">Продовжити договір</span>
+        }
+        else
+        {
+            <span class="badge bg-success">Активний</span>
+        }
+    </dd>
+</dl>
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+    @if (!Model.Resident.IsCheckedOut)
+    {
+        <form method="post" asp-page-handler="CheckOut" asp-route-id="@Model.Resident.Id" class="d-inline">
+            <button type="submit" class="btn btn-warning">Позначити виселення</button>
+        </form>
+    }
+    <a asp-page="Index" class="btn btn-secondary">До списку</a>
+</div>

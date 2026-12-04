@@ -13,16 +13,38 @@
     </div>
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
         <h1 class="h3 mb-0">@ViewData["Title"] (@Model.Residents.Count)</h1>
         <p class="text-muted mb-0">Перелік зареєстрованих мешканців гуртожитку.</p>
     </div>
-    <div class="btn-group">
-        <a class="btn btn-outline-primary @(view == "table" ? "active" : "")" asp-route-view="table">Таблиця</a>
-        <a class="btn btn-outline-primary @(view == "cards" ? "active" : "")" asp-route-view="cards">Картки</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-page="Create" class="btn btn-primary">Додати</a>
+        <a asp-page-handler="Export" class="btn btn-outline-secondary">Експорт CSV</a>
+        <div class="btn-group">
+            <a class="btn btn-outline-primary @(view == "table" ? "active" : "")"
+               asp-route-view="table"
+               asp-route-Search="@Model.Search">Таблиця</a>
+            <a class="btn btn-outline-primary @(view == "cards" ? "active" : "")"
+               asp-route-view="cards"
+               asp-route-Search="@Model.Search">Картки</a>
+        </div>
     </div>
 </div>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="view" value="@view" />
+    <div class="col-sm-8 col-md-6">
+        <input asp-for="Search" class="form-control" placeholder="Пошук за ПІБ, гуртожитком або телефоном..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Знайти</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-page="Index" asp-route-view="@view" class="btn btn-outline-secondary">Скинути</a>
+        }
+    </div>
+</form>
 
 @if (!Model.Residents.Any())
 {
@@ -35,6 +57,13 @@ else if (view == "cards")
         {
             <div class="col">
                 <partial name="_ResidentCard" model="r" />
+                <div class="mt-2 d-flex gap-2">
+                    <a asp-page="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@r.Id" class="d-inline"
+                          onsubmit="return confirm('Видалити запис?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                    </form>
+                </div>
             </div>
         }
     </div>
@@ -52,6 +81,7 @@ else
                     <th class="text-end">Дата поселення</th>
                     <th>Телефон</th>
                     <th>Статус</th>
+                    <th>Дії</th>
                 </tr>
             </thead>
             <tbody>
@@ -66,7 +96,11 @@ else
                         <td class="text-end">@r.CheckInDate.ToString("dd.MM.yyyy")</td>
                         <td>@r.Phone</td>
                         <td>
-                            @if (needsRenewal)
+                            @if (r.IsCheckedOut)
+                            {
+                                <span class="badge bg-secondary">Виселено</span>
+                            }
+                            else if (needsRenewal)
                             {
                                 <span class="badge bg-warning text-dark">Продовжити договір</span>
                             }
@@ -75,6 +109,13 @@ else
                                 <span class="badge bg-success">Активний</span>
                             }
                         </td>
+                        <td class="text-nowrap">
+                            <a asp-page="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@r.Id" class="d-inline"
+                                  onsubmit="return confirm('Видалити запис?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -82,7 +123,7 @@ else
                 <tr>
                     <td colspan="3">Усього записів: @Model.Residents.Count</td>
                     <td class="text-end">Сер. № кімнати: @Model.Residents.Average(r => r.RoomNumber).ToString("N2")</td>
-                    <td colspan="3" class="text-end">Продовжити договір: @Model.Residents.Count(r => r.CheckInDate < DateTime.Today.AddYears(-1))</td>
+                    <td colspan="4" class="text-end">Продовжити договір: @Model.Residents.Count(r => r.CheckInDate < DateTime.Today.AddYears(-1))</td>
                 </tr>
             </tfoot>
         </table>

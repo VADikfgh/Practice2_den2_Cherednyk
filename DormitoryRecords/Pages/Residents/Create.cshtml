@@ -1,0 +1,42 @@
+@page
+@model DormitoryRecords.Pages.Residents.CreateModel
+@{
+    ViewData["Title"] = "Новий мешканець";
+}
+
+<h1 class="h3 mb-3">Новий мешканець</h1>
+
+<form method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Resident.FullName" class="form-label">ПІБ</label>
+        <input asp-for="Resident.FullName" class="form-control" />
+        <span asp-validation-for="Resident.FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Resident.DormitoryName" class="form-label">Гуртожиток</label>
+        <input asp-for="Resident.DormitoryName" class="form-control" />
+        <span asp-validation-for="Resident.DormitoryName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Resident.RoomNumber" class="form-label">Номер кімнати</label>
+        <input asp-for="Resident.RoomNumber" type="number" class="form-control" />
+        <span asp-validation-for="Resident.RoomNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Resident.CheckInDate" class="form-label">Дата поселення</label>
+        <input asp-for="Resident.CheckInDate" type="date" class="form-control" />
+        <span asp-validation-for="Resident.CheckInDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Resident.Phone" class="form-label">Телефон</label>
+        <input asp-for="Resident.Phone" class="form-control" />
+        <span asp-validation-for="Resident.Phone" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-page="Index" class="btn btn-link">Скасувати</a>
+</form>

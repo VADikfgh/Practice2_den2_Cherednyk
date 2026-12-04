@@ -8,4 +8,5 @@ public class Resident
     public int RoomNumber { get; set; }
     public DateTime CheckInDate { get; set; }
     public string Phone { get; set; } = string.Empty;
+    public bool IsCheckedOut { get; set; }
 }

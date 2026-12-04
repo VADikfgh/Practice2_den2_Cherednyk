@@ -1,23 +1,64 @@
+using System.Text;
 using DormitoryRecords.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace DormitoryRecords.Pages.Residents;
 
 public class IndexModel : PageModel
 {
-    public List<Resident> Residents { get; set; } = new();
+    [BindProperty(SupportsGet = true)]
+    public string? Search { get; set; }
+
+    public List<Resident> Residents { get; private set; } = [];
 
     public void OnGet()
     {
-        Residents = new List<Resident>
+        var query = ResidentStore.GetAll().AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(Search))
         {
-            new() { Id = 1, FullName = "Коваленко Іван Петрович", DormitoryName = "Гуртожиток №1", RoomNumber = 304, CheckInDate = new DateTime(2025, 9, 1), Phone = "+380671112233" },
-            new() { Id = 2, FullName = "Шевченко Марія Олександрівна", DormitoryName = "Гуртожиток №2", RoomNumber = 112, CheckInDate = new DateTime(2026, 2, 15), Phone = "+380502223344" },
-            new() { Id = 3, FullName = "Бондар Олег Сергійович", DormitoryName = "Гуртожиток №1", RoomNumber = 418, CheckInDate = new DateTime(2024, 9, 1), Phone = "+380933334455" },
-            new() { Id = 4, FullName = "Мельник Олена Ігорівна", DormitoryName = "Гуртожиток №3", RoomNumber = 205, CheckInDate = new DateTime(2026, 9, 1), Phone = "+380664445566" },
-            new() { Id = 5, FullName = "Ткаченко Дмитро Андрійович", DormitoryName = "Гуртожиток №2", RoomNumber = 310, CheckInDate = new DateTime(2025, 3, 10), Phone = "+380975556677" },
-            new() { Id = 6, FullName = "Савченко Анна Миколаївна", DormitoryName = "Гуртожиток №1", RoomNumber = 109, CheckInDate = new DateTime(2026, 5, 20), Phone = "+380636667788" },
-            new() { Id = 7, FullName = "Кравченко Артем Вікторович", DormitoryName = "Гуртожиток №3", RoomNumber = 402, CheckInDate = new DateTime(2025, 10, 5), Phone = "+380957778899" }
-        };
+            var term = Search.Trim();
+            query = query.Where(r =>
+                r.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                r.DormitoryName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                r.Phone.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        Residents = query.ToList();
+    }
+
+    public IActionResult OnPostDelete(int id)
+    {
+        TempData["Message"] = ResidentStore.Remove(id)
+            ? "Запис видалено."
+            : "Запис не знайдено.";
+
+        return RedirectToPage();
+    }
+
+    public IActionResult OnGetExport()
+    {
+        var items = ResidentStore.GetAll();
+        var sb = new StringBuilder();
+        sb.AppendLine("Id;FullName;DormitoryName;RoomNumber;CheckInDate;Phone;IsCheckedOut");
+
+        foreach (var r in items)
+        {
+            sb.AppendLine($"{r.Id};{EscapeCsv(r.FullName)};{EscapeCsv(r.DormitoryName)};{r.RoomNumber};{r.CheckInDate:yyyy-MM-dd};{EscapeCsv(r.Phone)};{r.IsCheckedOut}");
+        }
+
+        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+        var bytes = encoding.GetBytes(sb.ToString());
+        return File(bytes, "text/csv; charset=utf-8", "residents.csv");
+    }
+
+    private static string EscapeCsv(string value)
+    {
+        if (value.Contains(';') || value.Contains('"') || value.Contains('\n'))
+        {
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+        }
+        return value;
     }
 }
