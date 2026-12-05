@@ -59,6 +59,7 @@ else if (view == "cards")
                 <partial name="_ResidentCard" model="r" />
                 <div class="mt-2 d-flex gap-2">
                     <a asp-page="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                    <a asp-page="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Редагувати</a>
                     <form method="post" asp-page-handler="Delete" asp-route-id="@r.Id" class="d-inline"
                           onsubmit="return confirm('Видалити запис?');">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
@@ -111,6 +112,7 @@ else
                         </td>
                         <td class="text-nowrap">
                             <a asp-page="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                            <a asp-page="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Редагувати</a>
                             <form method="post" asp-page-handler="Delete" asp-route-id="@r.Id" class="d-inline"
                                   onsubmit="return confirm('Видалити запис?');">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>

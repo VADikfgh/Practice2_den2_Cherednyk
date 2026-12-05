@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model DormitoryRecords.Pages.Residents.EditModel
+@{
+    ViewData["Title"] = "Редагувати мешканця";
+}
+
+<h1 class="h3 mb-3">Редагувати мешканця</h1>
+
+<div class="row">
+    <div class="col-lg-6">
+        <form method="post" novalidate>
+            <input type="hidden" asp-for="Resident.Id" />
+            <input type="hidden" asp-for="Resident.IsCheckedOut" />
+            <partial name="_Form" for="Resident" />
+
+            <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+            <a asp-page="Index" class="btn btn-outline-secondary">Скасувати</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,41 @@
+@model DormitoryRecords.Models.Resident
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="FullName" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="FullName" class="form-control" />
+    <span asp-validation-for="FullName" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="DormitoryName" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="DormitoryName" class="form-control" />
+    <span asp-validation-for="DormitoryName" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="RoomNumber" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="RoomNumber" class="form-control" />
+        <span asp-validation-for="RoomNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-sm-6 mb-3">
+        <label asp-for="CheckInDate" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="CheckInDate" class="form-control" />
+        <span asp-validation-for="CheckInDate" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Phone" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="Phone" class="form-control" placeholder="+380XXXXXXXXX" />
+    <span asp-validation-for="Phone" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <input asp-for="Notes" class="form-control" />
+    <span asp-validation-for="Notes" class="text-danger small"></span>
+</div>
