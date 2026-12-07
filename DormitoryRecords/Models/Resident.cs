@@ -12,8 +12,6 @@ public class Resident
     public string FullName { get; set; } = string.Empty;
 
     [Display(Name = "Гуртожиток")]
-    [Required(ErrorMessage = "Поле {0} є обов'язковим.")]
-    [StringLength(60, MinimumLength = 2, ErrorMessage = "Поле {0} повинно містити від {2} до {1} символів.")]
     public string DormitoryName { get; set; } = string.Empty;
 
     [Display(Name = "Номер кімнати")]
@@ -25,10 +23,11 @@ public class Resident
     [Required(ErrorMessage = "Поле {0} є обов'язковим.")]
     [DataType(DataType.Date)]
     [NotInFuture]
-    public DateTime CheckInDate { get; set; }
+    public DateTime CheckInDate { get; set; } = DateTime.Today;
 
     [Display(Name = "Телефон")]
     [Required(ErrorMessage = "Поле {0} є обов'язковим.")]
+    [StringLength(13)]
     [RegularExpression(@"^\+380\d{9}$", ErrorMessage = "Поле {0} має відповідати формату +380XXXXXXXXX.")]
     public string Phone { get; set; } = string.Empty;
 
@@ -38,4 +37,9 @@ public class Resident
 
     [Display(Name = "Виселено")]
     public bool IsCheckedOut { get; set; }
+
+    [Display(Name = "Гуртожиток")]
+    public int DormitoryId { get; set; }
+
+    public Dormitory? Dormitory { get; set; }
 }

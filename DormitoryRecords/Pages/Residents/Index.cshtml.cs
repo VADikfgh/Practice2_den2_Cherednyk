@@ -1,51 +1,86 @@
 using System.Text;
+using DormitoryRecords.Data;
 using DormitoryRecords.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace DormitoryRecords.Pages.Residents;
 
 public class IndexModel : PageModel
 {
+    private readonly AppDbContext _context;
+
+    public IndexModel(AppDbContext context)
+    {
+        _context = context;
+    }
+
     [BindProperty(SupportsGet = true)]
     public string? Search { get; set; }
 
     public List<Resident> Residents { get; private set; } = [];
 
-    public void OnGet()
+    public async Task OnGetAsync()
     {
-        var query = ResidentStore.GetAll().AsEnumerable();
+        var query = _context.Residents
+            .Include(r => r.Dormitory)
+            .AsNoTracking()
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(Search))
         {
             var term = Search.Trim();
             query = query.Where(r =>
-                r.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                r.DormitoryName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                r.Phone.Contains(term, StringComparison.OrdinalIgnoreCase));
+                r.FullName.Contains(term) ||
+                r.DormitoryName.Contains(term) ||
+                r.Phone.Contains(term) ||
+                (r.Dormitory != null && r.Dormitory.Number.Contains(term)));
         }
 
-        Residents = query.ToList();
+        Residents = await query
+            .OrderBy(r => r.Id)
+            .ToListAsync();
     }
 
-    public IActionResult OnPostDelete(int id)
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
-        TempData["Message"] = ResidentStore.Remove(id)
-            ? "Запис видалено."
-            : "Запис не знайдено.";
+        var resident = await _context.Residents.FindAsync(id);
+        if (resident == null)
+        {
+            TempData["Message"] = "Запис не знайдено.";
+            return RedirectToPage();
+        }
+
+        try
+        {
+            _context.Residents.Remove(resident);
+            await _context.SaveChangesAsync();
+            TempData["Message"] = "Запис видалено.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Message"] = "Неможливо видалити запис через обмеження зв'язків у базі даних.";
+        }
 
         return RedirectToPage();
     }
 
-    public IActionResult OnGetExport()
+    public async Task<IActionResult> OnGetExportAsync()
     {
-        var items = ResidentStore.GetAll();
+        var items = await _context.Residents
+            .Include(r => r.Dormitory)
+            .AsNoTracking()
+            .OrderBy(r => r.Id)
+            .ToListAsync();
+
         var sb = new StringBuilder();
         sb.AppendLine("Id;FullName;DormitoryName;RoomNumber;CheckInDate;Phone;IsCheckedOut");
 
         foreach (var r in items)
         {
-            sb.AppendLine($"{r.Id};{EscapeCsv(r.FullName)};{EscapeCsv(r.DormitoryName)};{r.RoomNumber};{r.CheckInDate:yyyy-MM-dd};{EscapeCsv(r.Phone)};{r.IsCheckedOut}");
+            var dormName = r.Dormitory?.Number ?? r.DormitoryName;
+            sb.AppendLine($"{r.Id};{EscapeCsv(r.FullName)};{EscapeCsv(dormName)};{r.RoomNumber};{r.CheckInDate:yyyy-MM-dd};{EscapeCsv(r.Phone)};{r.IsCheckedOut}");
         }
 
         var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
