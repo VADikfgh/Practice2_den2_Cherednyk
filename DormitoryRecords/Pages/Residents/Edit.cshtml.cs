@@ -39,65 +39,80 @@ public class EditModel : PageModel
             CheckInDate = resident.CheckInDate,
             Phone = resident.Phone,
             Notes = resident.Notes,
-            IsCheckedOut = resident.IsCheckedOut
+            IsCheckedOut = resident.IsCheckedOut,
+            RowVersion = resident.RowVersion
         };
 
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(int id)
     {
-        if (!ModelState.IsValid)
-        {
-            return Page();
-        }
+        var existing = await _context.Residents
+            .FirstOrDefaultAsync(r => r.Id == id);
 
-        var existing = await _context.Residents.FirstOrDefaultAsync(r => r.Id == Resident.Id);
         if (existing is null)
         {
             return NotFound();
         }
 
+        if (Resident?.RowVersion is not null)
+        {
+            _context.Entry(existing).Property(r => r.RowVersion).OriginalValue = Resident.RowVersion;
+        }
+
+        var updated = await TryUpdateModelAsync(
+            existing,
+            "Resident",
+            r => r.FullName,
+            r => r.DormitoryId,
+            r => r.DormitoryName,
+            r => r.RoomNumber,
+            r => r.CheckInDate,
+            r => r.Phone,
+            r => r.Notes,
+            r => r.IsCheckedOut);
+
+        if (!updated || !ModelState.IsValid)
+        {
+            return Page();
+        }
+
         var dormitory = await _context.Dormitories
-            .FirstOrDefaultAsync(d => d.Id == Resident.DormitoryId || d.Number == Resident.DormitoryName);
+            .FirstOrDefaultAsync(d => d.Id == existing.DormitoryId || d.Number == existing.DormitoryName);
 
         if (dormitory is not null)
         {
             existing.DormitoryId = dormitory.Id;
             existing.DormitoryName = dormitory.Number;
         }
-        else
-        {
-            existing.DormitoryName = Resident.DormitoryName;
-        }
 
         var countInRoom = await _context.Residents
             .CountAsync(r =>
-                r.Id != Resident.Id &&
-                r.RoomNumber == Resident.RoomNumber &&
+                r.Id != existing.Id &&
+                r.RoomNumber == existing.RoomNumber &&
                 !r.IsCheckedOut &&
                 ((dormitory != null && r.DormitoryId == dormitory.Id) ||
-                 (dormitory == null && r.DormitoryName == Resident.DormitoryName)));
+                 (dormitory == null && r.DormitoryName == existing.DormitoryName)));
 
-        if (countInRoom >= 4)
+        if (!existing.IsCheckedOut && countInRoom >= 4)
         {
             ModelState.AddModelError("Resident.RoomNumber", "У цій кімнаті вже зареєстровано максимум 4 мешканці.");
             ModelState.AddModelError(string.Empty, "Перевищено ліміт заселення (не більше 4 мешканців у кімнаті).");
             return Page();
         }
 
-        existing.FullName = Resident.FullName;
-        existing.RoomNumber = Resident.RoomNumber;
-        existing.CheckInDate = Resident.CheckInDate;
-        existing.Phone = Resident.Phone;
-        existing.Notes = Resident.Notes;
-        existing.IsCheckedOut = Resident.IsCheckedOut;
-
         try
         {
             await _context.SaveChangesAsync();
             TempData["Message"] = $"Дані мешканця {existing.FullName} оновлено.";
             return RedirectToPage("Index");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            ModelState.AddModelError(string.Empty,
+                "Запис змінив інший користувач. Перезавантажте сторінку, щоб переглянути актуальні дані.");
+            return Page();
         }
         catch (DbUpdateException)
         {

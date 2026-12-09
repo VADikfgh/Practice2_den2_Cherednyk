@@ -42,4 +42,7 @@ public class Resident
     public int DormitoryId { get; set; }
 
     public Dormitory? Dormitory { get; set; }
+
+    [Timestamp]
+    public byte[]? RowVersion { get; set; }
 }
