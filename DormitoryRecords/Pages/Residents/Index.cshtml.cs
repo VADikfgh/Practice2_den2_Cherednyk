@@ -3,12 +3,14 @@ using DormitoryRecords.Data;
 using DormitoryRecords.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace DormitoryRecords.Pages.Residents;
 
 public class IndexModel : PageModel
 {
+    private const int PageSize = 5;
     private readonly AppDbContext _context;
 
     public IndexModel(AppDbContext context)
@@ -19,14 +21,35 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? Search { get; set; }
 
-    public List<Resident> Residents { get; private set; } = [];
+    [BindProperty(SupportsGet = true)]
+    public int? DormitoryId { get; set; }
 
-    public async Task OnGetAsync()
+    [BindProperty(SupportsGet = true)]
+    public int? RoomNumber { get; set; }
+
+    public string? CurrentSort { get; set; }
+    public string NameSort { get; set; } = "";
+    public string DateSort { get; set; } = "";
+    public string? GeneratedSql { get; set; }
+
+    public SelectList DormitoryOptions { get; set; } = default!;
+    public PaginatedList<Resident> Residents { get; set; } = default!;
+
+    public async Task OnGetAsync(string? sortOrder, int? pageIndex)
     {
-        var query = _context.Residents
+        CurrentSort = sortOrder;
+        NameSort = string.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
+        DateSort = sortOrder == "date" ? "date_desc" : "date";
+
+        var dormitories = await _context.Dormitories
+            .OrderBy(d => d.Number)
+            .ToListAsync();
+
+        DormitoryOptions = new SelectList(dormitories, "Id", "Number", DormitoryId);
+
+        IQueryable<Resident> query = _context.Residents
             .Include(r => r.Dormitory)
-            .AsNoTracking()
-            .AsQueryable();
+            .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(Search))
         {
@@ -38,9 +61,29 @@ public class IndexModel : PageModel
                 (r.Dormitory != null && r.Dormitory.Number.Contains(term)));
         }
 
-        Residents = await query
-            .OrderBy(r => r.Id)
-            .ToListAsync();
+        if (DormitoryId.HasValue)
+        {
+            query = query.Where(r => r.DormitoryId == DormitoryId.Value);
+        }
+
+        if (RoomNumber.HasValue && RoomNumber.Value > 0)
+        {
+            query = query.Where(r => r.RoomNumber == RoomNumber.Value);
+        }
+
+        query = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(r => r.FullName),
+            "date"      => query.OrderBy(r => r.CheckInDate),
+            "date_desc" => query.OrderByDescending(r => r.CheckInDate),
+            _           => query.OrderBy(r => r.FullName)
+        };
+
+        int currentPage = pageIndex ?? 1;
+        var pagedQuery = query.Skip((currentPage - 1) * PageSize).Take(PageSize);
+        GeneratedSql = pagedQuery.ToQueryString();
+
+        Residents = await PaginatedList<Resident>.CreateAsync(query, currentPage, PageSize);
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)

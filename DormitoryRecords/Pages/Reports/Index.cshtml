@@ -1,0 +1,46 @@
+@page
+@model DormitoryRecords.Pages.Reports.IndexModel
+@{
+    ViewData["Title"] = "Статистика по гуртожитках";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@if (!Model.Stats.Any())
+{
+    <div class="alert alert-info">Дані для статистики відсутні.</div>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered table-striped table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Гуртожиток</th>
+                    <th>Адреса</th>
+                    <th class="text-end">Усього мешканців</th>
+                    <th class="text-end">Активних</th>
+                    <th class="text-end">Сер. № кімнати</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Stats)
+                {
+                    <tr>
+                        <td>@item.DormitoryNumber</td>
+                        <td>@item.Address</td>
+                        <td class="text-end">@item.ResidentsCount</td>
+                        <td class="text-end">@item.ActiveResidentsCount</td>
+                        <td class="text-end">@item.AvgRoomNumber.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.StatsSqlQuery))
+{
+    <h2 class="h5 mb-2">Згенерований SQL-запит (EF Core ToQueryString)</h2>
+    <pre class="bg-light border p-3 small"><code>@Model.StatsSqlQuery</code></pre>
+}
