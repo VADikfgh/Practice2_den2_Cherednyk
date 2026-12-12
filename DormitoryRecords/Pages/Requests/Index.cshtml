@@ -1,0 +1,73 @@
+@page
+@using DormitoryRecords.Models
+@model DormitoryRecords.Pages.Requests.IndexModel
+@{
+    ViewData["Title"] = "Заявки на поселення";
+}
+
+<div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-page="Create" class="btn btn-primary">Подати заявку</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>ПІБ</th>
+                <th>Гуртожиток</th>
+                <th>Кімната</th>
+                <th>Бажана дата</th>
+                <th>Телефон</th>
+                <th>Статус</th>
+                @if (Model.IsAdmin)
+                {
+                    <th>Користувач</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Requests.Count == 0)
+            {
+                <tr>
+                    <td colspan="@(Model.IsAdmin ? 8 : 7)" class="text-center text-muted py-4">
+                        Заявок поки немає.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.Requests)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.FullName</td>
+                        <td>@(item.Dormitory?.Number ?? $"#{item.DormitoryId}")</td>
+                        <td>@item.RoomNumber</td>
+                        <td>@item.DesiredCheckInDate.ToString("dd.MM.yyyy")</td>
+                        <td>@item.Phone</td>
+                        <td>
+                            @if (item.Status == RequestStatus.Approved)
+                            {
+                                <span class="badge bg-success">Підтверджено</span>
+                            }
+                            else if (item.Status == RequestStatus.Rejected)
+                            {
+                                <span class="badge bg-danger" title="@item.RejectionReason">Відхилено</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">На розгляді</span>
+                            }
+                        </td>
+                        @if (Model.IsAdmin)
+                        {
+                            <td class="small text-muted">@item.OwnerUserId</td>
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

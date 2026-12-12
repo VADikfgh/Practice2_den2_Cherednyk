@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Dormitory> Dormitories => Set<Dormitory>();
     public DbSet<Resident> Residents => Set<Resident>();
+    public DbSet<HousingRequest> HousingRequests => Set<HousingRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +25,12 @@ public class AppDbContext : DbContext
             .HasOne(r => r.Dormitory)
             .WithMany(d => d.Residents)
             .HasForeignKey(r => r.DormitoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<HousingRequest>()
+            .HasOne(hr => hr.Dormitory)
+            .WithMany()
+            .HasForeignKey(hr => hr.DormitoryId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Dormitory>().HasData(

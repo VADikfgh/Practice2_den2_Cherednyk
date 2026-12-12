@@ -1,0 +1,52 @@
+@page
+@model DormitoryRecords.Pages.Requests.CreateModel
+@{
+    ViewData["Title"] = "Подання заявки на поселення";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="post" class="row g-3 mt-1">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="HousingRequest.FullName" class="form-label"></label>
+        <input asp-for="HousingRequest.FullName" class="form-control" />
+        <span asp-validation-for="HousingRequest.FullName" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="HousingRequest.DormitoryId" class="form-label"></label>
+        <select asp-for="HousingRequest.DormitoryId" asp-items="Model.DormitoryOptions" class="form-select">
+            <option value="">-- Оберіть гуртожиток --</option>
+        </select>
+        <span asp-validation-for="HousingRequest.DormitoryId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="HousingRequest.RoomNumber" class="form-label"></label>
+        <input asp-for="HousingRequest.RoomNumber" class="form-control" />
+        <span asp-validation-for="HousingRequest.RoomNumber" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="HousingRequest.DesiredCheckInDate" class="form-label"></label>
+        <input asp-for="HousingRequest.DesiredCheckInDate" type="date" class="form-control" />
+        <span asp-validation-for="HousingRequest.DesiredCheckInDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="HousingRequest.Phone" class="form-label"></label>
+        <input asp-for="HousingRequest.Phone" class="form-control" placeholder="+380XXXXXXXXX" />
+        <span asp-validation-for="HousingRequest.Phone" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Подати заявку</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">До списку заявок</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

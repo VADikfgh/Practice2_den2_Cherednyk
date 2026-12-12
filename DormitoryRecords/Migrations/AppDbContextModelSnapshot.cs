@@ -71,6 +71,53 @@ namespace DormitoryRecords.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DormitoryRecords.Models.HousingRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DesiredCheckInDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DormitoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("OwnerUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("RoomNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DormitoryId");
+
+                    b.ToTable("HousingRequests");
+                });
+
             modelBuilder.Entity("DormitoryRecords.Models.Resident", b =>
                 {
                     b.Property<int>("Id")
@@ -236,6 +283,17 @@ namespace DormitoryRecords.Migrations
                             Phone = "+380732223311",
                             RoomNumber = 118
                         });
+                });
+
+            modelBuilder.Entity("DormitoryRecords.Models.HousingRequest", b =>
+                {
+                    b.HasOne("DormitoryRecords.Models.Dormitory", "Dormitory")
+                        .WithMany()
+                        .HasForeignKey("DormitoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Dormitory");
                 });
 
             modelBuilder.Entity("DormitoryRecords.Models.Resident", b =>
